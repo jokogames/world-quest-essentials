@@ -18,9 +18,9 @@ local VALUE_WIDTH = 50
 local ZONE_WIDTH = 66
 local TIME_WIDTH = 40
 local GAP = 4
-local TOP_HEIGHT = 80          -- title, search, filters and column headers
-local MIN_ROWS = 3             -- room for the "no quest" message
-local TOGGLE_SIZE = 31         -- the button on the map, the size of a minimap button
+local TOP_HEIGHT = 80 -- title, search, filters and column headers
+local MIN_ROWS = 3 -- room for the "no quest" message
+local TOGGLE_SIZE = 31 -- the button on the map, the size of a minimap button
 
 -- Each kind of reward has its own colour in the Type column.
 local TYPE_COLORS = {
@@ -32,7 +32,11 @@ local TYPE_COLORS = {
 }
 -- Short, to fit the column; a translation gives its own in ns.TypeLabels.
 local TYPE_LABELS = {
-    gear = "Gear", items = "Item", currency = "Currency", gold = "Gold", reputation = "Rep.",
+    gear = "Gear",
+    items = "Item",
+    currency = "Currency",
+    gold = "Gold",
+    reputation = "Rep.",
 }
 
 local panel, scrollBox, titleText, emptyText, searchBox, totalsText, totalsFrame, toggle
@@ -65,7 +69,12 @@ local function addRewardLines(tooltip, rewards)
     end
     for _, list in ipairs({ rewards.currencies, rewards.reputations }) do
         for _, entry in ipairs(list) do
-            tooltip:AddLine("|T" .. (entry.texture or "") .. ":0|t " .. ns.FormatAmount(entry.amount) .. " " .. (entry.name or ""), 1, 1, 1)
+            tooltip:AddLine(
+                "|T" .. (entry.texture or "") .. ":0|t " .. ns.FormatAmount(entry.amount) .. " " .. (entry.name or ""),
+                1,
+                1,
+                1
+            )
         end
     end
 end
@@ -88,7 +97,12 @@ local function showTooltip(row)
         -- The game's own reward block, with the item and its comparison; ours if it fails.
         local shown = false
         if GameTooltip_AddQuestRewardsToTooltip and TOOLTIP_QUEST_REWARDS_STYLE_WORLD_QUEST then
-            shown = pcall(GameTooltip_AddQuestRewardsToTooltip, tooltip, quest.questID, TOOLTIP_QUEST_REWARDS_STYLE_WORLD_QUEST)
+            shown = pcall(
+                GameTooltip_AddQuestRewardsToTooltip,
+                tooltip,
+                quest.questID,
+                TOOLTIP_QUEST_REWARDS_STYLE_WORLD_QUEST
+            )
         end
         if not shown then
             tooltip:AddLine(" ")
@@ -224,8 +238,16 @@ local function showTotalsTooltip(frame)
         elseif total.kind == "gear" then
             GameTooltip:AddLine(formatTotal(total), 1, 1, 1)
         else
-            GameTooltip:AddDoubleLine("|T" .. (total.texture or "") .. ":0|t " .. (total.name or ""),
-                ns.FormatAmount(total.amount), 1, 1, 1, 1, 1, 1)
+            GameTooltip:AddDoubleLine(
+                "|T" .. (total.texture or "") .. ":0|t " .. (total.name or ""),
+                ns.FormatAmount(total.amount),
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+            )
         end
     end
     GameTooltip:Show()
@@ -282,7 +304,8 @@ local function render()
     for _, header in ipairs(headers) do
         local arrow = ""
         if header.key == db.sortKey then
-            arrow = db.sortAscending and " |TInterface\\Buttons\\Arrow-Up-Up:10|t" or " |TInterface\\Buttons\\Arrow-Down-Up:10|t"
+            arrow = db.sortAscending and " |TInterface\\Buttons\\Arrow-Up-Up:10|t"
+                or " |TInterface\\Buttons\\Arrow-Down-Up:10|t"
         end
         header.Text:SetText(header.label .. arrow)
     end
@@ -312,8 +335,12 @@ local function requestRefresh()
 end
 
 for _, event in ipairs({
-    "QUEST_LOG_UPDATE", "QUEST_DATA_LOAD_RESULT", "QUEST_TURNED_IN", "WORLD_QUEST_COMPLETED_BY_SPELL",
-    "TASK_PROGRESS_UPDATE", "PLAYER_ENTERING_WORLD",
+    "QUEST_LOG_UPDATE",
+    "QUEST_DATA_LOAD_RESULT",
+    "QUEST_TURNED_IN",
+    "WORLD_QUEST_COMPLETED_BY_SPELL",
+    "TASK_PROGRESS_UPDATE",
+    "PLAYER_ENTERING_WORLD",
 }) do
     ns.OnEvent(event, function()
         if panel and panel:IsVisible() then
@@ -412,7 +439,7 @@ local function buildToggle(map)
     toggle:RegisterForClicks("LeftButtonUp")
 
     local background = toggle:CreateTexture(nil, "BACKGROUND")
-    background:SetTexture("Interface\Minimap\UI-Minimap-Background")
+    background:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
     background:SetSize(20, 20)
     background:SetPoint("TOPLEFT", 7, -5)
     local icon = toggle:CreateTexture(nil, "ARTWORK")
@@ -420,10 +447,10 @@ local function buildToggle(map)
     icon:SetSize(19, 19)
     icon:SetPoint("TOPLEFT", 6, -5)
     local border = toggle:CreateTexture(nil, "OVERLAY")
-    border:SetTexture("Interface\Minimap\MiniMap-TrackingBorder")
+    border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
     border:SetSize(53, 53)
     border:SetPoint("TOPLEFT")
-    toggle:SetHighlightTexture("Interface\Minimap\UI-Minimap-ZoomButton-Highlight")
+    toggle:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
 
     toggle:SetScript("OnClick", function(button)
         ns.db.shown = not ns.db.shown

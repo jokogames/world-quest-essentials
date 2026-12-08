@@ -92,7 +92,15 @@ function ns.PrintMaps()
     end
     for _, mapID in ipairs(maps) do
         local info = C_Map.GetMapInfo(mapID)
-        print(string.format("  %d %s%s: %d", mapID, info and info.name or "?", trusted[mapID] and " *" or "", counts[mapID] or 0))
+        print(
+            string.format(
+                "  %d %s%s: %d",
+                mapID,
+                info and info.name or "?",
+                trusted[mapID] and " *" or "",
+                counts[mapID] or 0
+            )
+        )
     end
 end
 
@@ -100,7 +108,12 @@ end
 
 ns.CATEGORIES = { "all", "gear", "gold", "currency", "reputation", "items" }
 ns.CATEGORY_LABELS = {
-    all = "All", gear = "Gear", gold = "Gold", currency = "Currency", reputation = "Reputation", items = "Items",
+    all = "All",
+    gear = "Gear",
+    gold = "Gold",
+    currency = "Currency",
+    reputation = "Reputation",
+    items = "Items",
 }
 -- The order of the main reward, which the list shows and sorts by.
 local CATEGORY_RANK = { gear = 1, items = 2, currency = 3, gold = 4, reputation = 5 }
@@ -148,20 +161,29 @@ function ns.ReadRewards(questID)
         local name, texture, count, quality, _, itemID, itemLevel = GetQuestLogRewardInfo(index, questID)
         if name or itemID then
             table.insert(rewards.items, {
-                name = name, texture = texture, count = count or 1, quality = quality,
-                itemID = itemID, itemLevel = itemLevel, gear = isGear(itemID),
+                name = name,
+                texture = texture,
+                count = count or 1,
+                quality = quality,
+                itemID = itemID,
+                itemLevel = itemLevel,
+                gear = isGear(itemID),
             })
         end
     end
 
     for _, info in ipairs(C_QuestLog.GetQuestRewardCurrencies(questID) or {}) do
         local amount = info.totalRewardAmount or info.baseRewardAmount or info.quantity or 0
-        local faction = C_CurrencyInfo.GetFactionGrantedByCurrency and C_CurrencyInfo.GetFactionGrantedByCurrency(info.currencyID)
+        local faction = C_CurrencyInfo.GetFactionGrantedByCurrency
+            and C_CurrencyInfo.GetFactionGrantedByCurrency(info.currencyID)
         if faction then
             table.insert(rewards.reputations, { name = info.name, texture = info.texture, amount = amount })
         else
             table.insert(rewards.currencies, {
-                name = info.name, texture = info.texture, amount = amount, currencyID = info.currencyID,
+                name = info.name,
+                texture = info.texture,
+                amount = amount,
+                currencyID = info.currencyID,
             })
         end
     end
@@ -169,7 +191,9 @@ function ns.ReadRewards(questID)
     if C_QuestLog.GetQuestLogMajorFactionReputationRewards then
         for _, info in ipairs(C_QuestLog.GetQuestLogMajorFactionReputationRewards(questID) or {}) do
             table.insert(rewards.reputations, {
-                name = factionName(info.factionID), texture = ns.REPUTATION_ICON, amount = info.rewardAmount or 0,
+                name = factionName(info.factionID),
+                texture = ns.REPUTATION_ICON,
+                amount = info.rewardAmount or 0,
             })
         end
     end
@@ -198,14 +222,24 @@ end
 function ns.MainReward(rewards)
     for _, item in ipairs(rewards.items) do
         if item.gear then
-            return { category = "gear", texture = item.texture, quality = item.quality,
-                text = item.itemLevel and item.itemLevel > 0 and tostring(item.itemLevel) or "", value = item.itemLevel or 0 }
+            return {
+                category = "gear",
+                texture = item.texture,
+                quality = item.quality,
+                text = item.itemLevel and item.itemLevel > 0 and tostring(item.itemLevel) or "",
+                value = item.itemLevel or 0,
+            }
         end
     end
     local item = rewards.items[1]
     if item then
-        return { category = "items", texture = item.texture, quality = item.quality,
-            text = item.count > 1 and tostring(item.count) or "", value = item.count }
+        return {
+            category = "items",
+            texture = item.texture,
+            quality = item.quality,
+            text = item.count > 1 and tostring(item.count) or "",
+            value = item.count,
+        }
     end
     local best
     for _, currency in ipairs(rewards.currencies) do
@@ -214,15 +248,24 @@ function ns.MainReward(rewards)
         end
     end
     if best then
-        return { category = "currency", texture = best.texture, text = ns.FormatAmount(best.amount), value = best.amount }
+        return {
+            category = "currency",
+            texture = best.texture,
+            text = ns.FormatAmount(best.amount),
+            value = best.amount,
+        }
     end
     if rewards.money > 0 then
         return { category = "gold", texture = ns.GOLD_ICON, text = ns.FormatGold(rewards.money), value = rewards.money }
     end
     local reputation = rewards.reputations[1]
     if reputation then
-        return { category = "reputation", texture = reputation.texture or ns.REPUTATION_ICON,
-            text = ns.FormatAmount(reputation.amount), value = reputation.amount }
+        return {
+            category = "reputation",
+            texture = reputation.texture or ns.REPUTATION_ICON,
+            text = ns.FormatAmount(reputation.amount),
+            value = reputation.amount,
+        }
     end
     return nil
 end
@@ -294,10 +337,12 @@ function ns.CollectQuests()
             if questID and not seen[questID] then
                 seen[questID] = true
                 local belongs = trusted[questMap] or trusted[mapID] or questExpansion(questID) == expansion
-                if belongs
+                if
+                    belongs
                     and C_QuestLog.IsWorldQuest(questID)
                     and not C_QuestLog.IsQuestFlaggedCompleted(questID)
-                    and (not C_TaskQuest.IsActive or C_TaskQuest.IsActive(questID)) then
+                    and (not C_TaskQuest.IsActive or C_TaskQuest.IsActive(questID))
+                then
                     local quest = buildQuest(questID, questMap, now)
                     if not quest.rewards.loaded or not quest.titleLoaded then
                         pending = true

@@ -110,11 +110,11 @@ test("only the current expansion's open world quests are kept", function()
     addQuest(w, 2395, 1, { expansion = 11 })
     addQuest(w, 2395, 2, { expansion = 11, completed = true })
     addQuest(w, 2395, 3, { expansion = 11, worldQuest = false })
-    addQuest(w, 2601, 4, { expansion = 11 })              -- scanned map, current expansion
-    addQuest(w, 2601, 5, { expansion = 10 })              -- scanned map, older expansion
-    addQuest(w, 2601, 6, {})                              -- scanned map, expansion unknown
+    addQuest(w, 2601, 4, { expansion = 11 }) -- scanned map, current expansion
+    addQuest(w, 2601, 5, { expansion = 10 }) -- scanned map, older expansion
+    addQuest(w, 2601, 6, {}) -- scanned map, expansion unknown
     addQuest(w, 2395, 7, { expansion = 11, expired = true })
-    addQuest(w, 2600, 8, {})                              -- trusted map, expansion unknown
+    addQuest(w, 2600, 8, {}) -- trusted map, expansion unknown
     local quests = ns.CollectQuests()
     ns.SortQuests(quests, "title", true)
     eq(ids(quests), "1,4,8")
@@ -157,15 +157,18 @@ test("rewards are sorted by kind, and gear shows its item level", function()
     w.items[100] = "INVTYPE_CHEST"
     w.factionCurrencies[3000] = 2600
     w.majorFactions[2700] = "The Singularity"
-    addQuest(w, 2395, 1, { expansion = 11, rewards = {
-        money = 250 * 10000,
-        items = { { name = "Robe", texture = "robe", count = 1, itemID = 100, itemLevel = 720 } },
-        currencies = {
-            { name = "Crests", texture = "crest", currencyID = 10, totalRewardAmount = 15 },
-            { name = "Rep token", texture = "rep", currencyID = 3000, baseRewardAmount = 75 },
+    addQuest(w, 2395, 1, {
+        expansion = 11,
+        rewards = {
+            money = 250 * 10000,
+            items = { { name = "Robe", texture = "robe", count = 1, itemID = 100, itemLevel = 720 } },
+            currencies = {
+                { name = "Crests", texture = "crest", currencyID = 10, totalRewardAmount = 15 },
+                { name = "Rep token", texture = "rep", currencyID = 3000, baseRewardAmount = 75 },
+            },
+            reputations = { { factionID = 2700, rewardAmount = 150 } },
         },
-        reputations = { { factionID = 2700, rewardAmount = 150 } },
-    } })
+    })
     local quest = ns.CollectQuests()[1]
     eq(quest.reward.category, "gear")
     eq(quest.reward.text, "720")
@@ -180,14 +183,45 @@ end)
 
 test("the main reward falls back from items to currency, gold and reputation", function()
     local ns, w = setup()
-    addQuest(w, 2395, 1, { expansion = 11, rewards = { money = 0, items = {
-        { name = "Ore", texture = "ore", count = 5, itemID = 200 } }, currencies = {}, reputations = {} } })
-    addQuest(w, 2395, 2, { expansion = 11, timeLeft = 3601, rewards = { money = 100, items = {}, currencies = {
-        { name = "A", texture = "a", currencyID = 1, totalRewardAmount = 10 },
-        { name = "B", texture = "b", currencyID = 2, totalRewardAmount = 1500 } }, reputations = {} } })
-    addQuest(w, 2395, 3, { expansion = 11, timeLeft = 3602, rewards = { money = 1234 * 10000, items = {}, currencies = {}, reputations = {} } })
-    addQuest(w, 2395, 4, { expansion = 11, timeLeft = 3603, rewards = { money = 0, items = {}, currencies = {},
-        reputations = { { factionID = 1, rewardAmount = 75 } } } })
+    addQuest(w, 2395, 1, {
+        expansion = 11,
+        rewards = {
+            money = 0,
+            items = {
+                { name = "Ore", texture = "ore", count = 5, itemID = 200 },
+            },
+            currencies = {},
+            reputations = {},
+        },
+    })
+    addQuest(w, 2395, 2, {
+        expansion = 11,
+        timeLeft = 3601,
+        rewards = {
+            money = 100,
+            items = {},
+            currencies = {
+                { name = "A", texture = "a", currencyID = 1, totalRewardAmount = 10 },
+                { name = "B", texture = "b", currencyID = 2, totalRewardAmount = 1500 },
+            },
+            reputations = {},
+        },
+    })
+    addQuest(w, 2395, 3, {
+        expansion = 11,
+        timeLeft = 3602,
+        rewards = { money = 1234 * 10000, items = {}, currencies = {}, reputations = {} },
+    })
+    addQuest(w, 2395, 4, {
+        expansion = 11,
+        timeLeft = 3603,
+        rewards = {
+            money = 0,
+            items = {},
+            currencies = {},
+            reputations = { { factionID = 1, rewardAmount = 75 } },
+        },
+    })
     local quests = ns.SortQuests(ns.CollectQuests(), "time", true)
     eq(quests[1].reward.category, "items")
     eq(quests[1].reward.text, "5")
@@ -201,14 +235,39 @@ end)
 
 local function sample(ns, w)
     w.items[100] = "INVTYPE_HAND"
-    addQuest(w, 2395, 1, { expansion = 11, title = "Bats in the Belfry", timeLeft = 500, rewards = {
-        money = 0, items = { { name = "Void Gloves", texture = "g", count = 1, itemID = 100, itemLevel = 700 } },
-        currencies = {}, reputations = {} } })
-    addQuest(w, 2600, 2, { expansion = 11, title = "Arcane Cleanup", timeLeft = 9000, rewards = {
-        money = 50 * 10000, items = {}, currencies = {}, reputations = {} } })
-    addQuest(w, 2395, 3, { expansion = 11, title = "Clear the Path", timeLeft = 100, rewards = {
-        money = 0, items = {}, currencies = { { name = "Valorstones", texture = "v", currencyID = 5, totalRewardAmount = 30 } },
-        reputations = {} } })
+    addQuest(w, 2395, 1, {
+        expansion = 11,
+        title = "Bats in the Belfry",
+        timeLeft = 500,
+        rewards = {
+            money = 0,
+            items = { { name = "Void Gloves", texture = "g", count = 1, itemID = 100, itemLevel = 700 } },
+            currencies = {},
+            reputations = {},
+        },
+    })
+    addQuest(w, 2600, 2, {
+        expansion = 11,
+        title = "Arcane Cleanup",
+        timeLeft = 9000,
+        rewards = {
+            money = 50 * 10000,
+            items = {},
+            currencies = {},
+            reputations = {},
+        },
+    })
+    addQuest(w, 2395, 3, {
+        expansion = 11,
+        title = "Clear the Path",
+        timeLeft = 100,
+        rewards = {
+            money = 0,
+            items = {},
+            currencies = { { name = "Valorstones", texture = "v", currencyID = 5, totalRewardAmount = 30 } },
+            reputations = {},
+        },
+    })
     return ns.CollectQuests()
 end
 
@@ -251,16 +310,31 @@ end)
 
 local function totalsSample(ns, w)
     w.items[100] = "INVTYPE_HAND"
-    addQuest(w, 2395, 1, { expansion = 11, rewards = { money = 100 * 10000,
-        items = { { name = "Gloves", texture = "g", count = 1, itemID = 100, itemLevel = 700 },
-                  { name = "Ore", texture = "o", count = 3, itemID = 200 } },
-        currencies = { { name = "Crests", texture = "c", currencyID = 10, totalRewardAmount = 15 } },
-        reputations = { { factionID = 1, rewardAmount = 75 } } } })
-    addQuest(w, 2395, 2, { expansion = 11, timeLeft = 7200, rewards = { money = 50 * 10000,
-        items = { { name = "Ore", texture = "o", count = 2, itemID = 200 } },
-        currencies = { { name = "Crests", texture = "c", currencyID = 10, totalRewardAmount = 10 },
-                       { name = "Shards", texture = "s", currencyID = 11, totalRewardAmount = 40 } },
-        reputations = { { factionID = 1, rewardAmount = 75 } } } })
+    addQuest(w, 2395, 1, {
+        expansion = 11,
+        rewards = {
+            money = 100 * 10000,
+            items = {
+                { name = "Gloves", texture = "g", count = 1, itemID = 100, itemLevel = 700 },
+                { name = "Ore", texture = "o", count = 3, itemID = 200 },
+            },
+            currencies = { { name = "Crests", texture = "c", currencyID = 10, totalRewardAmount = 15 } },
+            reputations = { { factionID = 1, rewardAmount = 75 } },
+        },
+    })
+    addQuest(w, 2395, 2, {
+        expansion = 11,
+        timeLeft = 7200,
+        rewards = {
+            money = 50 * 10000,
+            items = { { name = "Ore", texture = "o", count = 2, itemID = 200 } },
+            currencies = {
+                { name = "Crests", texture = "c", currencyID = 10, totalRewardAmount = 10 },
+                { name = "Shards", texture = "s", currencyID = 11, totalRewardAmount = 40 },
+            },
+            reputations = { { factionID = 1, rewardAmount = 75 } },
+        },
+    })
     addQuest(w, 2395, 3, { expansion = 11, noRewards = true })
     w.majorFactions[1] = "Silvermoon Court"
     return ns.SortQuests(ns.CollectQuests(), "time", true)
@@ -277,8 +351,10 @@ end
 test("totals add up every kind of reward of the quests listed", function()
     local ns, w = setup()
     local quests = totalsSample(ns, w)
-    eq(describe(ns.RewardTotals(quests, "all")),
-        "gold:=1500000,currency:Shards=40,currency:Crests=25,reputation:Silvermoon Court=150,items:Ore=5,gear:=1")
+    eq(
+        describe(ns.RewardTotals(quests, "all")),
+        "gold:=1500000,currency:Shards=40,currency:Crests=25,reputation:Silvermoon Court=150,items:Ore=5,gear:=1"
+    )
 end)
 
 test("totals follow the selected filter", function()

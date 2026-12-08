@@ -10,12 +10,12 @@ local world
 
 function Mock.Reset()
     world = {
-        maps = {},        -- [mapID] = { name, mapType, parent }
-        onMap = {},       -- [mapID] = { { questID, mapID }, ... }
-        quests = {},      -- [questID] = { title, expansion, worldQuest, completed, timeLeft, tag, rewards }
-        items = {},       -- [itemID] = equipLoc
+        maps = {}, -- [mapID] = { name, mapType, parent }
+        onMap = {}, -- [mapID] = { { questID, mapID }, ... }
+        quests = {}, -- [questID] = { title, expansion, worldQuest, completed, timeLeft, tag, rewards }
+        items = {}, -- [itemID] = equipLoc
         factionCurrencies = {}, -- [currencyID] = factionID
-        majorFactions = {},     -- [factionID] = name
+        majorFactions = {}, -- [factionID] = name
         now = 1000,
         expansion = 11,
         preloadRequests = {},
@@ -31,7 +31,7 @@ local function quest(questID)
 end
 
 -- Frames: only the event frame of Core.lua.
-function CreateFrame()
+function _G.CreateFrame()
     local frame = { events = {} }
     function frame:RegisterEvent(event)
         self.events[event] = true
@@ -48,7 +48,7 @@ function Mock.Fire(event, ...)
 end
 
 Mock.timers = {}
-C_Timer = {
+_G.C_Timer = {
     After = function(_, fn)
         table.insert(Mock.timers, fn)
     end,
@@ -62,38 +62,38 @@ function Mock.RunTimers()
     end
 end
 
-function GetLocale()
+function _G.GetLocale()
     return Mock.locale or "enUS"
 end
 
-function GetTime()
+function _G.GetTime()
     return world.now
 end
 
-function strtrim(text)
+function _G.strtrim(text)
     return (string.gsub(text, "^%s*(.-)%s*$", "%1"))
 end
 
-SlashCmdList = {}
+_G.SlashCmdList = {}
 
 Mock.printed = {}
-function print(...)
+function _G.print(...)
     table.insert(Mock.printed, table.concat({ ... }, " "))
 end
 
-Enum = {
+_G.Enum = {
     UIMapType = { Cosmic = 0, World = 1, Continent = 2, Zone = 3, Dungeon = 4, Micro = 5, Orphan = 6 },
 }
 
-function GetServerExpansionLevel()
+function _G.GetServerExpansionLevel()
     return world.expansion
 end
 
-function GetQuestExpansion(questID)
+function _G.GetQuestExpansion(questID)
     return quest(questID).expansion
 end
 
-C_Map = {
+_G.C_Map = {
     GetMapInfo = function(mapID)
         local map = world.maps[mapID]
         if not map then
@@ -119,7 +119,7 @@ C_Map = {
     end,
 }
 
-C_TaskQuest = {
+_G.C_TaskQuest = {
     GetQuestsOnMap = function(mapID)
         return world.onMap[mapID]
     end,
@@ -137,7 +137,7 @@ C_TaskQuest = {
     end,
 }
 
-C_QuestLog = {
+_G.C_QuestLog = {
     IsWorldQuest = function(questID)
         return quest(questID).worldQuest ~= false
     end,
@@ -163,45 +163,45 @@ C_QuestLog = {
     end,
 }
 
-C_Item = {
+_G.C_Item = {
     GetItemInfoInstant = function(itemID)
         return itemID, nil, nil, world.items[itemID] or ""
     end,
 }
 
-C_CurrencyInfo = {
+_G.C_CurrencyInfo = {
     GetFactionGrantedByCurrency = function(currencyID)
         return world.factionCurrencies[currencyID]
     end,
 }
 
-C_MajorFactions = {
+_G.C_MajorFactions = {
     GetMajorFactionData = function(factionID)
         local name = world.majorFactions[factionID]
         return name and { name = name } or nil
     end,
 }
 
-C_Reputation = {
+_G.C_Reputation = {
     GetFactionDataByID = function()
         return nil
     end,
 }
 
 -- A quest without a rewards table has its rewards not loaded yet.
-function HaveQuestRewardData(questID)
+function _G.HaveQuestRewardData(questID)
     return quest(questID).rewards ~= nil
 end
 
-function GetQuestLogRewardMoney(questID)
+function _G.GetQuestLogRewardMoney(questID)
     return quest(questID).rewards.money or 0
 end
 
-function GetNumQuestLogRewards(questID)
+function _G.GetNumQuestLogRewards(questID)
     return #(quest(questID).rewards.items or {})
 end
 
-function GetQuestLogRewardInfo(index, questID)
+function _G.GetQuestLogRewardInfo(index, questID)
     local item = quest(questID).rewards.items[index]
     return item.name, item.texture, item.count, item.quality, true, item.itemID, item.itemLevel
 end

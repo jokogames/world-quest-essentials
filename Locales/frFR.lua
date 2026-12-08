@@ -30,7 +30,11 @@ ns.Translation = {
 
 -- The Type column's short labels.
 ns.TypeLabels = {
-    gear = "Équip.", items = "Objet", currency = "Monnaie", gold = "Or", reputation = "Répu.",
+    gear = "Équip.",
+    items = "Objet",
+    currency = "Monnaie",
+    gold = "Or",
+    reputation = "Répu.",
 }
 
 -- The totals' word for gear pieces.

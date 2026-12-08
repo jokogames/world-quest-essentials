@@ -1,9 +1,6 @@
 local addonName, ns = ...
 local L = ns.L
 
--- Global handle for inspecting data in game, e.g. /dump WorldQuestEssentials.quests[1]
-WorldQuestEssentials = ns
-
 ns.addonName = addonName
 
 -- The addon's own icon, made from art/icon.png (see docs/development.md).
@@ -47,10 +44,10 @@ end
 -- Saved data ----------------------------------------------------------------
 
 local DEFAULTS = {
-    sortKey = "time",   -- "time", "title", "zone", "type" or "reward"
+    sortKey = "time", -- "time", "title", "zone", "type" or "reward"
     sortAscending = true,
-    category = "all",   -- see ns.CATEGORIES
-    shown = false,      -- the list; hidden until the map's button shows it
+    category = "all", -- see ns.CATEGORIES
+    shown = false, -- the list; hidden until the map's button shows it
 }
 
 function ns.LoadSavedData()

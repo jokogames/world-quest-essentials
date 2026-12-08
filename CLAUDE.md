@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Memory of the World Quest Essentials repository (`https://github.com/goya-support/world-quest-essentials`):
+Memory of the World Quest Essentials repository (`https://github.com/jokogames/world-quest-essentials`):
 project context, standing rules and current status. The global rules are in `~/.claude/CLAUDE.md`
 (versioned in `primo-ideas/claude/CLAUDE.md`); technical documentation is in `docs/` (index:
 `docs/README.md`).
@@ -24,10 +24,13 @@ The addon is at the repository root (`WorldQuestEssentials.toc`, the `.lua` file
 ```powershell
 py -V:3.12 -m pip install "lupa>=2.0"
 py -V:3.12 tests/run.py
+luacheck .                           # .luacheckrc declares the game globals used
+stylua .                             # stylua.toml; CI runs stylua --check .
 .\install.ps1                        # then /reload in game
 ```
 
-CI (`.github/workflows/ci.yml`, on version tags `v*` only) runs the tests; it deploys nothing.
+CI (`.github/workflows/ci.yml`, on version tags `v*` only) runs luacheck, the StyLua check and the tests;
+it deploys nothing.
 
 ## Decisions
 
@@ -69,3 +72,11 @@ CI (`.github/workflows/ci.yml`, on version tags `v*` only) runs the tests; it de
   user's "License" commit, tagged `v1.0.0`, both pushed to `goya-support/world-quest-essentials`.
 - 2026-12-01: v1.1.0, tagged and pushed (CurseForge packages it): the map button (list hidden by
   default) and the reward totals; not yet seen in game.
+- 2026-12-08: the repository is now `jokogames/world-quest-essentials`. luacheck (`.luacheckrc`, no
+  warning) and StyLua (`stylua.toml`, whole code base formatted) set up as in Trading Essentials, both
+  checked in CI before the tests; LF line endings (`.gitattributes`). The debug global
+  `WorldQuestEssentials` is gone (`/dump WorldQuestEssentialsDB...` instead). luacheck found three
+  texture paths in `UI/Panel.lua` written with single backslashes (`"Interface\Minimap\..."`), which
+  Lua 5.1 reads as `InterfaceMinimap...`: the map button's background, border and highlight; fixed, not
+  yet seen in game. `docs/` restored from the old history (dropped by the history rewrite). LuaLS
+  annotations are still missing.
