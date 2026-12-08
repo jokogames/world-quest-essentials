@@ -80,3 +80,5 @@ it deploys nothing.
   Lua 5.1 reads as `InterfaceMinimap...`: the map button's background, border and highlight; fixed, not
   yet seen in game. `docs/` restored from the old history (dropped by the history rewrite). LuaLS
   annotations are still missing.
+- 2026-12-08: `install.ps1` finds WoW through the registry (the Battle.net uninstall entry's
+  `InstallLocation`) when `-WowPath` is not given, as in trading-essentials.
