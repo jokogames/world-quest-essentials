@@ -1,6 +1,6 @@
 # World Quest Essentials
 
-[![CI](https://github.com/goya-support/world-quest-essentials/actions/workflows/ci.yml/badge.svg)](https://github.com/goya-support/world-quest-essentials/actions/workflows/ci.yml)
+[![CI](https://github.com/primo-games/world-quest-essentials/actions/workflows/ci.yml/badge.svg)](https://github.com/primo-games/world-quest-essentials/actions/workflows/ci.yml)
 
 World of Warcraft addon (Retail, 12.1.5) that lists every world quest of the current expansion, Midnight, beside the world map. Only the essentials, in a plain list.
 
