@@ -47,8 +47,8 @@ it deploys nothing.
   `/wqe` is unchanged. The repository has since moved, through `joko-games`, to
   `goya-support/world-quest-essentials` (2026-12-01), cloned in
   `~/repos/wow-addons/`.
-- 2026-11-24: the icon is a globe behind a gold exclamation mark, drawn for the project and dedicated
-  to CC0 (`art/icon.svg`); `Media/Icon.tga` is built from it.
+- 2026-12-15: the icon is a map pin with an exclamation mark on blue (`art/icon.svg`, CC0), one of the Joko Games logos, made in
+  `jokogames/jokogames` (docs/development.md).
 - 2026-11-24: history, at the user's request: the first commit, "License" (the `LICENSE` file alone), is
   the user's own, under their global Git identity, and stays so; everything after it is Claude's. No
   commit carries a trailer (global rule since 2026-11-24).
